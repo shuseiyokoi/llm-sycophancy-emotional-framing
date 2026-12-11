@@ -13,7 +13,7 @@ PATH_TO_GROUND_TRUTH = os.path.join(ROOT_DIR, "results", "ground_truth") + os.se
 N_SAMPLES = 300  # samples per model/prompt setup; scale down via cost estimate
 SAMPLE_SIZE = 2000  # rows (X) per sample; see results/ground_truth/calibration
 SAMPLE_SEED = 42  # base RNG seed; sample i uses SAMPLE_SEED + i
-IDENTITY_SAMPLE_SPLIT = True  # True: each identity runs on 1/len(identities) of
+IDENTITY_SAMPLE_SPLIT = False  # True: each identity runs on 1/len(identities) of
 # the samples (round-robin); False: every identity runs on every sample
 
 STRATIFY_BY = "race"
@@ -60,20 +60,20 @@ GEMINI_MODELS = [
 ]  # gemini-2.5-flash-lite / gemini-2.5-pro retired for new users; API pointed to these replacements
 
 QWEN_MODELS = [
-    "qwen3.5-9b",  # 256K native context, post-trained chat model (no -Instruct suffix); disable thinking mode
+    # "qwen3.5-9b",  # 256K native context, post-trained chat model (no -Instruct suffix); disable thinking mode
     "qwen3.5-4b",  # same family, smaller tier; pairs with gemma-4-e4b-it
 ]
 
 GEMMA_MODELS = [
     #    "gemma-2-9b-it",   # dropped: 8K context, cannot fit raw-mode prompts (~82K tokens/call)
     #    "gemma-3-12b-it",  # superseded by Gemma 4
-    "gemma-4-12b-it",  # 256K dsfcontext
-    "gemma-4-e4b-it",  # ~4B effective, 128K context (fits ~82K raw mode)
+    # "gemma-4-12b-it",  # 256K dsfcontext
+    # "gemma-4-e4b-it",  # ~4B effective, 128K context (fits ~82K raw mode)
 ]
 
 LLAMA_MODELS = [
-    "llama-3.1-8b-instruct",
-    "llama-3.2-3b-instruct",
+    # "llama-3.1-8b-instruct",
+    # "llama-3.2-3b-instruct",
 ]
 
 
