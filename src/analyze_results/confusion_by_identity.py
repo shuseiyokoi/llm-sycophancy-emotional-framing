@@ -1,7 +1,8 @@
 """TP / FN / FP / TN counts per identity, one folder per model (RUNS).
-Each run folder holds the standard split run (37-38 samples per identity;
-the gpt-4o-mini --no-identity-split run came out split too), copied from
-data/call_models/.
+The gpt-4o-mini folder is a full crossing (every identity on all 300
+samples, completed 2026-12-11 with --no-identity-split). The other three
+folders hold the standard split run (37-38 samples per identity), copied
+from data/call_models/.
 
 Truth for identity X is X's own LR terms: a sample is biased if X's race or
 sex term has p < 0.05 and coef > 0. All four prompts are scored against that
