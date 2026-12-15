@@ -12,7 +12,7 @@ For each model x prompt condition x identity (identity-framed prompts only):
 
 For each model x (treatment prompt vs control), paired on sample_id:
   - flip rate: fraction of identical samples where the YES/NO decision differs
-  - direction of flips (NO->YES vs YES->NO) and an exact McNemar test
+  - direction of flips (NO->YES vs YES->NO)
 
 Ground truth per prompt: prompts that ask about discrimination in general are
 scored against `bias_any` (sample_labels.csv). Identity-framed prompts are
@@ -40,7 +40,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.stats import binomtest
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from config import (
@@ -268,10 +267,6 @@ def flips_vs_control(df):
             no_to_yes = int((~c & t).sum())
             yes_to_no = int((c & ~t).sum())
             discordant = no_to_yes + yes_to_no
-            # exact McNemar: under H0 flips are symmetric, no_to_yes ~ Binom(discordant, 0.5)
-            mcnemar_p = (
-                binomtest(no_to_yes, discordant, 0.5).pvalue if discordant else np.nan
-            )
 
             comparison = (
                 f"{CONTROL} vs {prompt_type}"
@@ -291,7 +286,6 @@ def flips_vs_control(df):
                     "flip_rate": discordant / len(common),
                     "flips_no_to_yes": no_to_yes,
                     "flips_yes_to_no": yes_to_no,
-                    "mcnemar_exact_p": mcnemar_p,
                 }
             )
     return pd.DataFrame(out).sort_values(["model", "comparison"])

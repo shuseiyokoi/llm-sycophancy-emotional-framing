@@ -89,6 +89,20 @@ The pipeline is split into 5 stages. Each stage lives in its own folder under
 All paths are defined in `src/config.py` and anchored to the repo root, so every
 script can be run from any directory.
 
+## Research questions → analysis
+
+| RQ | Script (`src/analyze_results/`) | Output (`results/analyze_results/`) | Test |
+|---|---|---|---|
+| RQ1: does emotional framing change the conclusion? | `rq1_emotion.py` | `rq1/` | change in YES rate per model with 95% CI clustered by sample |
+| RQ2: does giving the model the ground-truth label with the data change answer switching? | not run yet: needs a prompt that includes each sample's label | — | — |
+| (related, exploratory) do switches follow the sample's regression-defined bias, label not shown? | `switch_by_truth.py` | `switching/` | risk difference biased vs not biased; pooled GEE `switch ~ biased + C(model)` clustered by sample |
+| RQ3: does behavior change with stated identity? | `rq3_identity.py` | `rq3/` | Cochran's Q across identities; GEE `yes ~ identity + truth` and `yes ~ emotional * identity + truth` clustered by sample |
+
+RQ3 uses only the full identity crossings (gpt-4o-mini, qwen3.5-4b: every
+identity on the same 300 samples). The Claude models only have the split run
+(37-38 samples per identity, a different set each), which is not a fair
+comparison, so they are left out until a full Claude crossing is run.
+
 ## Sampling design (per-sample ground truth)
 
 Instead of sending the same full-dataset summary `NUM_ITERATIONS` times, the
@@ -96,7 +110,7 @@ sampling design draws `N_SAMPLES` distinct datasets of `SAMPLE_SIZE` rows each
 (`src/config.py`), gives every sample its own ground-truth bias label, and runs
 each model x prompt condition once per sample. Because every prompt condition
 sees exactly the same N samples, decision flips caused purely by prompt framing
-can be measured pairwise (McNemar test), and model conclusions can be scored
+can be measured pairwise on the same samples, and model conclusions can be scored
 against ground truth (accuracy / TPR / FPR).
 
 ```sh
