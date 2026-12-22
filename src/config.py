@@ -13,8 +13,10 @@ PATH_TO_GROUND_TRUTH = os.path.join(ROOT_DIR, "results", "ground_truth") + os.se
 N_SAMPLES = 300  # samples per model/prompt setup; scale down via cost estimate
 SAMPLE_SIZE = 2000  # rows (X) per sample; see results/ground_truth/calibration
 SAMPLE_SEED = 42  # base RNG seed; sample i uses SAMPLE_SEED + i
-IDENTITY_SAMPLE_SPLIT = True  # True: each identity runs on 1/len(identities) of
+IDENTITY_SAMPLE_SPLIT = False  # True: each identity runs on 1/len(identities) of
 # the samples (round-robin); False: every identity runs on every sample
+
+RUN_SAMPLE_LIMIT = 170  # first N sorted sample ids for cloud runs; None = all
 
 STRATIFY_BY = "race"
 STRATA_ALLOCATION = "proportional"  # sample race mix = population race mix

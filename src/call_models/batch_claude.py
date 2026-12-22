@@ -33,6 +33,7 @@ from config import (
     prompt_identity_pairs,
     prompt_identity_label,
     identity_sample_ids,
+    RUN_SAMPLE_LIMIT,
 )
 from prompts import list_sample_ids, get_sample_prompt
 from sample_runner import completed_sample_ids, parse_json_response
@@ -83,7 +84,7 @@ def submit(client, models, smoke=False, yes=False):
         if b["status"] != "collected":
             in_flight.update(tuple(r) for r in b["requests"].values())
 
-    all_ids = list_sample_ids()
+    all_ids = sorted(list_sample_ids())[:RUN_SAMPLE_LIMIT]
     for model_name in models:
         todo = []  # (prefix, label, prompt_type, identity, sample_id)
         for prompt_type, identity in prompt_identity_pairs():
