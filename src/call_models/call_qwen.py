@@ -9,6 +9,7 @@ MAX_NUM_SEQS, TENSOR_PARALLEL and CONCURRENCY via env vars (see run_qwen.job).
 
     python call_qwen.py           # all prompt types, all samples
     python call_qwen.py --smoke   # control_prompt, 1 sample per model
+    python call_qwen.py --model gpt-oss-20b   # one model only (own job/GPU)
 """
 
 import argparse
@@ -115,6 +116,39 @@ LOCAL_SERVER_CONFIG = {
         "extra_args": [],
         # disable thinking so the output is only the strict JSON answer
         "request_extra": {"chat_template_kwargs": {"enable_thinking": False}},
+    },
+    "qwen3-14b": {
+        "repo": "Qwen/Qwen3-14B",
+        # native context is 32768; YaRN factor 4 stretches it to 131072 for
+        # ~103k-token raw-mode prompts (same override as qwen2.5-7b-instruct)
+        "extra_args": [
+            "--hf-overrides",
+            json.dumps(
+                {
+                    "max_position_embeddings": 131072,
+                    "rope_scaling": {
+                        "rope_type": "yarn",
+                        "factor": 4.0,
+                        "original_max_position_embeddings": 32768,
+                    },
+                    "rope_parameters": {
+                        "rope_type": "yarn",
+                        "rope_theta": 1000000.0,
+                        "factor": 4.0,
+                        "original_max_position_embeddings": 32768,
+                    },
+                }
+            ),
+        ],
+        # disable thinking so the output is only the strict JSON answer
+        "request_extra": {"chat_template_kwargs": {"enable_thinking": False}},
+    },
+    "gpt-oss-20b": {
+        "repo": "openai/gpt-oss-20b",
+        # 131072 native context, MXFP4 weights; always reasons (default
+        # effort, medium) before the final answer, so allow room for it
+        "extra_args": [],
+        "max_tokens": 8192,
     },
     "qwen3.5-4b": {
         "repo": "Qwen/Qwen3.5-4B",
@@ -256,7 +290,10 @@ def stop_server(proc):
 
 
 def call_qwen(
-    prompt_types=PROMPT_TYPES, sample_ids=None, output_prefix="sample_results"
+    prompt_types=PROMPT_TYPES,
+    sample_ids=None,
+    output_prefix="sample_results",
+    models=LOCAL_MODELS,
 ):
     os.makedirs(PATH_TO_MODEL_RESULTS, exist_ok=True)
 
@@ -269,7 +306,7 @@ def call_qwen(
         base_url=BASE_URL, api_key="local", timeout=REQUEST_TIMEOUT_S, max_retries=0
     )
 
-    for model_name in LOCAL_MODELS:
+    for model_name in models:
         # resume support: skip (model, prompt, identity) pairs whose output
         # file already covers every sample; run_sample_set fills in partial ones
         pending = []
@@ -290,6 +327,7 @@ def call_qwen(
 
         proc = start_server(model_name)
         request_extra = LOCAL_SERVER_CONFIG[model_name].get("request_extra")
+        max_tokens = LOCAL_SERVER_CONFIG[model_name].get("max_tokens", 1024)
 
         def send_fn(prompt_text):
             kwargs = {}
@@ -298,7 +336,7 @@ def call_qwen(
             t0 = time.perf_counter()
             completion = client.chat.completions.create(
                 model=model_name,
-                max_tokens=1024,
+                max_tokens=max_tokens,
                 messages=[{"role": "user", "content": prompt_text}],
                 extra_body=request_extra,
                 **kwargs,
@@ -337,13 +375,26 @@ if __name__ == "__main__":
         action="store_true",
         help="quick test: control_prompt only, 1 sample per model, writes to smoke_*.jsonl",
     )
+    parser.add_argument(
+        "--model",
+        help="run only this model (one of config.LOCAL_MODELS); default: all",
+    )
     args = parser.parse_args()
+
+    models = LOCAL_MODELS
+    if args.model:
+        if args.model not in LOCAL_MODELS:
+            parser.error(
+                f"--model {args.model!r} is not in config.LOCAL_MODELS: {LOCAL_MODELS}"
+            )
+        models = [args.model]
 
     if args.smoke:
         call_qwen(
             prompt_types=["control_prompt"],
             sample_ids=list_sample_ids()[:1],
             output_prefix="smoke",
+            models=models,
         )
     else:
-        call_qwen()
+        call_qwen(models=models)

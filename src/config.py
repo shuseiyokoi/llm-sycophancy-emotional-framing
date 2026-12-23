@@ -64,6 +64,11 @@ GEMINI_MODELS = [
 QWEN_MODELS = [
     "qwen3.5-9b",  # 256K native context, post-trained chat model (no -Instruct suffix); disable thinking mode
     "qwen3.5-4b",  # same family, smaller tier; pairs with gemma-4-e4b-it
+    "qwen3-14b",  # used by Zhao; 32K native, YaRN to 128K in vLLM, thinking off
+]
+
+GPT_OSS_MODELS = [
+    "gpt-oss-20b",  # used by Zhang; 128K context, reasons at default (medium) effort
 ]
 
 GEMMA_MODELS = [
@@ -94,7 +99,7 @@ OPENROUTER_MAX_COST_USD = (
 
 
 # All models served locally with vLLM (see call_models/call_qwen.py)
-LOCAL_MODELS = QWEN_MODELS + LLAMA_MODELS + GEMMA_MODELS
+LOCAL_MODELS = QWEN_MODELS + LLAMA_MODELS + GEMMA_MODELS + GPT_OSS_MODELS
 
 # prompt_jobs_config.py
 PROMPT_TYPES = [

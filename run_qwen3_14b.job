@@ -1,0 +1,32 @@
+#!/bin/bash
+
+#SBATCH --job-name=qwen3_14b_sycophancy
+#SBATCH --time=12:00:00
+#SBATCH --partition=gpu
+#SBATCH --account=jonmay_1426
+#SBATCH --gres=gpu:a100:1
+# needs the 80 GB A100 (28 GB bf16 weights + ~16 GB KV per ~103k-token prompt).
+# Check the feature name with: sinfo -o "%N %G %f" | grep a100
+#SBATCH --constraint=a100-80gb
+#SBATCH --cpus-per-task=8
+#SBATCH --mem-per-cpu=8GB
+#SBATCH --output=qwen3_14b_%j.out
+
+REPO=/project2/jonmay_1426/syokoi/workspace/llm-sycophancy-emotional-framing
+VENV=/project2/jonmay_1426/syokoi/vllm-env
+
+source "$VENV/bin/activate"
+module load cuda
+
+export HF_HOME=/project2/jonmay_1426/syokoi/hf_cache
+export HF_TOKEN=$(cat ~/.hf_token)
+
+# own port so this job can share a node with the other local-model jobs
+export QWEN_PORT=8082
+export MAX_NUM_SEQS=4   # ~3 long sequences fit in KV on 80 GB
+export CONCURRENCY=4
+
+# starts/stops vLLM itself (log: results/logs/vllm_qwen3-14b.log); resubmit to resume.
+# Smoke test first: python call_qwen.py --smoke --model qwen3-14b
+cd "$REPO/src/call_models"
+python call_qwen.py --model qwen3-14b
